@@ -20,7 +20,7 @@ export function normalisePhoneDigits(value: string | undefined): string | undefi
   return digits.length >= 10 && digits.length <= 15 ? digits : undefined;
 }
 
-export const SITE_URL = (clean(process.env.NEXT_PUBLIC_SITE_URL) ?? "https://sktapes.vercel.app").replace(/\/$/, "");
+export const SITE_URL = (clean(process.env.NEXT_PUBLIC_SITE_URL) ?? "https://sktapezu.vercel.app").replace(/\/$/, "");
 
 /** Demo mode labels illustrative sample visuals. Defaults to false now that SK Tapezu details are live. */
 export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
