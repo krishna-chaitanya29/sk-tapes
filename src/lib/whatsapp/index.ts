@@ -1,5 +1,5 @@
 /**
- * WhatsApp Click-to-Chat helpers.
+ * WhatsApp Click-to-Chat helpers for SK Tapezu (Tapes World).
  * - Never sends anything automatically: links open WhatsApp with a pre-filled
  *   draft that the customer reviews and sends themselves.
  * - Only includes fields that have values (no "undefined" lines).
@@ -17,7 +17,7 @@ export interface EnquiryInput {
 }
 
 export function buildMessage({ intro, fields = [], closing, link, linkLabel = "Link" }: EnquiryInput): string {
-  const lines: string[] = ["Hello SK Tapes,", "", intro];
+  const lines: string[] = ["Hello SK Tapezu,", "", intro];
   const filled = fields.filter((f) => f.value !== undefined && f.value !== null && String(f.value).trim() !== "");
   if (filled.length) {
     lines.push("");
@@ -41,16 +41,17 @@ export function telUrl(phone: string | undefined): string | null {
 
 export const messages = {
   general(): string {
-    return "Hello SK Tapes, I visited your website and would like to know more about your custom printed packaging tapes.";
+    return "Hello SK Tapezu, I visited your website and would like a quotation for custom printed packaging tapes (45 micron, MOQ 2 boxes, free cylinder charges).";
   },
 
-  product(p: { name: string; width?: string; tapeColour?: string; printColour?: string; quantity?: string; url?: string }): string {
+  product(p: { name: string; width?: string; length?: string; tapeColour?: string; printColour?: string; quantity?: string; url?: string }): string {
     return buildMessage({
       intro: "I'm interested in the following product.",
       fields: [
         { label: "Product", value: p.name },
         { label: "Tape colour", value: p.tapeColour },
         { label: "Width", value: p.width },
+        { label: "Roll length", value: p.length },
         { label: "Print colour", value: p.printColour },
         { label: "Quantity", value: p.quantity },
       ],

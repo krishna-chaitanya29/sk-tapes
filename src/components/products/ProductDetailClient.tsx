@@ -32,6 +32,9 @@ export function ProductDetailClient({
   const [selectedWidth, setSelectedWidth] = useState<number | undefined>(
     product.designerPreset?.widthMm ?? product.widthsMm[0],
   );
+  const [selectedLength, setSelectedLength] = useState<number | undefined>(
+    product.rollLengthsM[1] ?? product.rollLengthsM[0],
+  );
   const [quantity, setQuantity] = useState("");
 
   useEffect(() => {
@@ -45,6 +48,7 @@ export function ProductDetailClient({
     name: product.name,
     tapeColour: tapeName,
     width: selectedWidth ? `${selectedWidth} mm` : undefined,
+    length: selectedLength ? `${selectedLength} mtr` : undefined,
     printColour: inkName,
     quantity: quantity.trim() || undefined,
     url: canonicalUrl,
@@ -166,6 +170,25 @@ export function ProductDetailClient({
               </div>
             )}
 
+            {product.rollLengthsM.length > 0 && (
+              <div>
+                <span className="field-label">Standard roll length (mtr)</span>
+                <div className="flex flex-wrap gap-2">
+                  {product.rollLengthsM.map((len) => (
+                    <button
+                      key={len}
+                      type="button"
+                      aria-pressed={selectedLength === len}
+                      onClick={() => setSelectedLength(len)}
+                      className="chip min-h-[40px] text-xs"
+                    >
+                      {len} mtr
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div>
               <label htmlFor="product-qty" className="field-label">
                 Estimated quantity <span className="font-normal text-muted">(optional)</span>
@@ -188,7 +211,7 @@ export function ProductDetailClient({
                 type="text"
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
-                placeholder="e.g. 200 rolls"
+                placeholder="e.g. 2 boxes (MOQ)"
                 className="field"
               />
             </div>

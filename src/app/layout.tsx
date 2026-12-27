@@ -30,11 +30,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "SK Tapes — Custom Printed Packaging Tape",
-    template: "%s | SK Tapes",
+    default: "SK Tapezu (Tapes World) — Custom Printed Packaging Tape",
+    template: "%s | SK Tapezu",
   },
   description:
-    "Custom printed BOPP and paper packaging tapes with your company logo and brand colours. Preview your logo on tape and on a shipping carton, then request a quote on WhatsApp.",
+    "45-micron custom printed BOPP packaging tapes by SK Tapezu (Tapes World). FREE cylinder charges, MOQ just 2 boxes, standard 50m–300m rolls. Preview your logo on tape & box.",
   keywords: [
     "custom printed tape",
     "logo printed packing tape",
@@ -48,11 +48,11 @@ export const metadata: Metadata = {
   robots: DEMO_MODE ? { index: false, follow: false } : { index: true, follow: true },
   openGraph: {
     type: "website",
-    siteName: "SK Tapes",
+    siteName: "SK Tapezu — Tapes World",
     locale: "en_IN",
-    title: "SK Tapes — Your Brand. On Every Box.",
+    title: "SK Tapezu — Your Brand. On Every Box.",
     description:
-      "Custom printed packaging tapes with your company logo. Visualise your brand on a tape roll and shipping box, then request a quote on WhatsApp.",
+      "Custom printed 45-micron packaging tapes with FREE cylinder charges & MOQ of 2 boxes (50m–300m). Preview your logo on a 3D tape roll & box.",
   },
   twitter: {
     card: "summary_large_image",

@@ -27,6 +27,7 @@ import {
   type WorkProject,
 } from "@/types/content";
 import { GROQ } from "./queries";
+import { readUploadedWork } from "@/lib/work-uploads/store";
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID?.trim();
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET?.trim() || "production";
@@ -80,10 +81,15 @@ export async function getWork(): Promise<WorkProject[]> {
   "use cache";
   cacheTag("cms", "work");
   cacheLife("hours");
-  const remote = await sanityFetch(GROQ.work, z.array(workSchema));
-  const list = remote && remote.length > 0 ? remote : demoWork;
+  const [remote, uploaded] = await Promise.all([
+    sanityFetch(GROQ.work, z.array(workSchema)),
+    readUploadedWork(),
+  ]);
+  const base = remote && remote.length > 0 ? remote : demoWork;
+  const uploadedSlugs = new Set(uploaded.map((u) => u.slug));
+  const merged = [...uploaded, ...base.filter((b) => !uploadedSlugs.has(b.slug))];
   // Real orders are only published with the customer's permission.
-  return list.filter((w) => w.published && (w.isDemo || w.publishingApproved)).sort(byOrder);
+  return merged.filter((w) => w.published && (w.isDemo || w.publishingApproved)).sort(byOrder);
 }
 
 export async function getWorkProject(slug: string): Promise<WorkProject | undefined> {

@@ -38,7 +38,7 @@ export default function OpenGraphImage() {
             SK
           </div>
           <div style={{ fontSize: "30px", fontWeight: 800, letterSpacing: "-0.02em" }}>
-            SK TAPES
+            SK TAPEZU · TAPES WORLD
           </div>
         </div>
 
@@ -57,8 +57,8 @@ export default function OpenGraphImage() {
           <div style={{ fontSize: "74px", fontWeight: 900, lineHeight: 1.02, letterSpacing: "-0.04em" }}>
             Your Brand. On Every Box.
           </div>
-          <div style={{ fontSize: "28px", color: "rgba(255,255,255,0.78)", lineHeight: 1.4 }}>
-            Preview your logo on a 3D tape roll &amp; shipping carton, then request a quotation on WhatsApp.
+          <div style={{ fontSize: "28px", color: "rgba(255,255,255,0.82)", lineHeight: 1.4 }}>
+            FREE Cylinder Charges · MOQ 2 Boxes · 45 Micron Quality · 50m–300m Rolls
           </div>
         </div>
 

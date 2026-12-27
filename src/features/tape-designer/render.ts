@@ -346,10 +346,10 @@ export function exportDesignPng(
   ctx.textAlign = "left";
   ctx.fillStyle = "#FFFFFF";
   ctx.font = `800 28px "Manrope", system-ui, sans-serif`;
-  ctx.fillText("SK TAPES", 116, 48);
-  ctx.fillStyle = "rgba(255,255,255,0.68)";
+  ctx.fillText("SK TAPEZU · TAPES WORLD", 116, 48);
+  ctx.fillStyle = "rgba(255,255,255,0.72)";
   ctx.font = `500 16px "Inter", system-ui, sans-serif`;
-  ctx.fillText("Custom Printed Packaging Tape · Design Preview", 116, 76);
+  ctx.fillText("45 Micron Custom Printed Tape · FREE Cylinder Charges · MOQ 2 Boxes · +91 83747 92976", 116, 76);
 
   // Main preview area
   const previewX = 56;

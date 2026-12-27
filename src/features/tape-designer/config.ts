@@ -67,8 +67,8 @@ export const DEFAULT_CONFIG: DesignConfig = {
   logoMode: "original",
   removeWhite: false,
   widthMm: 48,
-  lengthM: 65,
-  material: "BOPP film",
+  lengthM: 100,
+  material: "BOPP film (45 Micron)",
   quantity: "",
   layout: DEFAULT_LAYOUT,
 };

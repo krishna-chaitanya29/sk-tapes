@@ -1,7 +1,7 @@
 /**
  * Tape options used by the designer, colour explorer and filters.
- * These are DEVELOPMENT VALUES. Replace with options confirmed by SK Tapes
- * (or manage them in the CMS). Nothing here is presented as confirmed stock.
+ * Standard roll lengths confirmed by SK Tapezu: 50m, 100m, 150m, 200m, 300m.
+ * Standard quality: 45 Micron. Minimum order quantity: 2 Boxes.
  */
 
 export interface TapeColour {
@@ -48,10 +48,10 @@ export const INK_COLOURS: InkColour[] = [
 ];
 
 export const WIDTHS_MM = [24, 36, 48, 72] as const;
-export const ROLL_LENGTHS_M = [50, 65, 100] as const;
-export const MATERIALS = ["BOPP film", "Paper tape"] as const;
+export const ROLL_LENGTHS_M = [50, 100, 150, 200, 300] as const;
+export const MATERIALS = ["BOPP film (45 Micron)", "Paper tape"] as const;
 export const PRINT_COLOUR_COUNTS = ["1 colour", "2 colours", "Multicolour"] as const;
-export const QUANTITY_PRESETS = ["Under 100 rolls", "100–500 rolls", "500–2,000 rolls", "2,000+ rolls"] as const;
+export const QUANTITY_PRESETS = ["2 boxes (MOQ)", "5 boxes", "10 boxes", "25+ boxes"] as const;
 
 export const NOT_SURE = "not-sure";
 
@@ -78,10 +78,6 @@ export function contrastRatio(a: string, b: string): number {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-/**
- * Effective background for contrast checks. Transparent tape sits on
- * kraft cardboard, so ink is judged against the carton colour.
- */
 export function effectiveTapeHex(tape: TapeColour): string {
   return tape.transparent ? "#C49A6C" : tape.hex;
 }

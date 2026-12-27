@@ -89,6 +89,34 @@ export default async function HomePage() {
                   {home.heroNote}
                 </p>
               )}
+
+              {/* Confirmed commercial highlights strip (clean, editorial, high-conversion) */}
+              <div className="mt-6 grid grid-cols-3 gap-2.5 border-t border-line pt-5 sm:gap-4">
+                <div className="rounded-lg border border-accent/35 bg-accent-soft/55 px-3 py-2.5">
+                  <p className="font-display text-sm font-extrabold text-navy-deep sm:text-base">
+                    FREE
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-semibold leading-tight text-accent-ink sm:text-xs">
+                    Cylinder Charges
+                  </p>
+                </div>
+                <div className="rounded-lg border border-line bg-white px-3 py-2.5">
+                  <p className="font-display text-sm font-extrabold text-navy-deep sm:text-base">
+                    2 Boxes
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-semibold leading-tight text-muted sm:text-xs">
+                    Minimum Order
+                  </p>
+                </div>
+                <div className="rounded-lg border border-line bg-white px-3 py-2.5">
+                  <p className="font-display text-sm font-extrabold text-navy-deep sm:text-base">
+                    45 Micron
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-semibold leading-tight text-muted sm:text-xs">
+                    Premium Quality
+                  </p>
+                </div>
+              </div>
             </div>
 
             {/* Desktop Hero Visual */}
@@ -116,16 +144,16 @@ export default async function HomePage() {
         className="tape-motif border-y border-navy-deep/10 bg-navy-deep py-2.5 text-accent"
         aria-hidden="true"
       >
-        <div className="flex items-center justify-center gap-8 overflow-hidden whitespace-nowrap font-display text-xs font-extrabold uppercase tracking-[0.22em]">
-          <span>SK TAPES</span>
+        <div className="flex items-center justify-center gap-7 overflow-hidden whitespace-nowrap font-display text-xs font-extrabold uppercase tracking-[0.18em]">
+          <span>SK TAPEZU · TAPES WORLD</span>
           <span className="opacity-40">•</span>
-          <span>CUSTOM PRINTED PACKAGING TAPE</span>
+          <span className="text-white">FREE CYLINDER CHARGES</span>
           <span className="opacity-40">•</span>
-          <span>YOUR LOGO ON EVERY BOX</span>
+          <span>MOQ: 2 BOXES</span>
           <span className="hidden opacity-40 sm:inline">•</span>
-          <span className="hidden sm:inline">SK TAPES</span>
+          <span className="hidden text-white sm:inline">45 MICRON QUALITY</span>
           <span className="hidden opacity-40 md:inline">•</span>
-          <span className="hidden md:inline">EXPLORE · PERSONALISE · ENQUIRE</span>
+          <span className="hidden md:inline">50M · 100M · 150M · 200M · 300M</span>
         </div>
       </div>
 
@@ -411,8 +439,8 @@ export default async function HomePage() {
       <section className="border-t border-line bg-white py-14 sm:py-20">
         <div className="container-x">
           <div className="max-w-2xl">
-            <p className="eyebrow">Why SK Tapes</p>
-            <h2 className="h-section mt-2">Straightforward, Reliable Supply.</h2>
+            <p className="eyebrow">Why SK Tapezu</p>
+            <h2 className="h-section mt-2">Free Cylinder Charges. Low MOQ. 45 Micron Quality.</h2>
           </div>
 
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -486,7 +514,7 @@ export default async function HomePage() {
                 Ready to Put Your Brand on Every Box?
               </h2>
               <p className="lead mt-3 max-w-xl">
-                Share your logo or requirements with SK Tapes on WhatsApp and receive a personalised quotation.
+                Start from just 2 boxes with FREE cylinder charges and 45-micron quality (50m–300m rolls). Share your logo with SK Tapezu on WhatsApp or call {business.phoneNumber}.
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <WhatsAppButton
@@ -498,7 +526,7 @@ export default async function HomePage() {
                 />
                 <CallButton
                   business={business}
-                  label="Call SK Tapes"
+                  label={business.phoneNumber ? `Call ${business.phoneNumber}` : "Call SK Tapezu"}
                   className="btn btn-outline-light btn-lg"
                   placement="home_final_cta"
                 />

@@ -687,7 +687,7 @@ export function TapeDesignerStudio({ business }: { business: BusinessInfo }) {
                       type="text"
                       value={config.quantity}
                       onChange={(e) => updateConfig({ quantity: e.target.value })}
-                      placeholder="Or enter roll count, e.g. 250 rolls"
+                      placeholder="Or enter quantity, e.g. 2 boxes (MOQ)"
                       className="field"
                     />
                   </div>
