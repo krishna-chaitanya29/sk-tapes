@@ -1,12 +1,12 @@
 /**
  * Persistent storage for owner-uploaded completed work photos.
- * - Production (Vercel): uses Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set.
+ * - Production (Vercel): works with BOTH Private and Public Vercel Blob stores.
  * - Local / Node server: stores files in `public/uploads/work/` and metadata
  *   in `data/uploaded-work.json`.
  */
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { list, put } from "@vercel/blob";
+import { get, list, put } from "@vercel/blob";
 import type { WorkProject } from "@/types/content";
 
 const BLOB_INDEX_PATH = "work/index.json";
@@ -17,20 +17,58 @@ export function hasBlobStorage(): boolean {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
 }
 
+async function putBlobFlexible(
+  pathname: string,
+  body: string | Buffer,
+  contentType: string,
+  allowOverwrite = false,
+): Promise<{ pathname: string; url: string; access: "private" | "public" }> {
+  try {
+    const blob = await put(pathname, body, {
+      access: "private",
+      addRandomSuffix: false,
+      allowOverwrite,
+      contentType,
+    });
+    return { pathname: blob.pathname, url: blob.url, access: "private" };
+  } catch (err) {
+    const msg = (err as Error).message || "";
+    if (/public|private/i.test(msg)) {
+      const blob = await put(pathname, body, {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite,
+        contentType,
+      });
+      return { pathname: blob.pathname, url: blob.url, access: "public" };
+    }
+    throw err;
+  }
+}
+
 export async function readUploadedWork(): Promise<WorkProject[]> {
   if (hasBlobStorage()) {
     try {
-      const { blobs } = await list({ prefix: BLOB_INDEX_PATH, limit: 1 });
-      const idx = blobs.find((b) => b.pathname === BLOB_INDEX_PATH);
-      if (!idx) return [];
-      const res = await fetch(idx.url, { cache: "no-store", signal: AbortSignal.timeout(6000) });
-      if (!res.ok) return [];
-      const data = (await res.json()) as WorkProject[];
-      return Array.isArray(data) ? data : [];
-    } catch (err) {
-      console.error("[work-uploads] blob read failed:", (err as Error).message);
-      return [];
+      const res = await get(BLOB_INDEX_PATH, { access: "private" });
+      if (res && res.statusCode === 200 && res.stream) {
+        const text = await new Response(res.stream).text();
+        const data = JSON.parse(text) as WorkProject[];
+        return Array.isArray(data) ? data : [];
+      }
+    } catch {
+      try {
+        const { blobs } = await list({ prefix: BLOB_INDEX_PATH, limit: 1 });
+        const idx = blobs.find((b) => b.pathname === BLOB_INDEX_PATH);
+        if (!idx) return [];
+        const res = await fetch(idx.url, { cache: "no-store", signal: AbortSignal.timeout(6000) });
+        if (!res.ok) return [];
+        const data = (await res.json()) as WorkProject[];
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
     }
+    return [];
   }
 
   try {
@@ -45,12 +83,7 @@ export async function readUploadedWork(): Promise<WorkProject[]> {
 async function writeUploadedWork(items: WorkProject[]): Promise<void> {
   const payload = JSON.stringify(items, null, 2);
   if (hasBlobStorage()) {
-    await put(BLOB_INDEX_PATH, payload, {
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json",
-    });
+    await putBlobFlexible(BLOB_INDEX_PATH, payload, "application/json", true);
     return;
   }
 
@@ -68,14 +101,12 @@ export async function saveWorkImage(
   const mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
 
   if (hasBlobStorage()) {
-    const blob = await put(`work/images/${filename}`, buffer, {
-      access: "public",
-      contentType: mime,
-    });
-    return blob.url;
+    const res = await putBlobFlexible(`work/images/${filename}`, buffer, mime, false);
+    return res.access === "private"
+      ? `/api/media?path=${encodeURIComponent(res.pathname)}`
+      : res.url;
   }
 
-  // On Vercel without Blob configured, filesystem is read-only — fail clearly
   if (process.env.VERCEL) {
     throw new Error(
       "BLOB_READ_WRITE_TOKEN is not configured on Vercel. Enable Vercel Blob in Storage settings so uploaded photos persist.",

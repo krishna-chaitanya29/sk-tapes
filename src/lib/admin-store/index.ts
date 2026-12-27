@@ -1,11 +1,12 @@
 /**
  * Persistent site-content & image store for the SK Tapezu Admin Panel (/admin).
- * - Production (Vercel): stores JSON & uploaded images in Vercel Blob (`BLOB_READ_WRITE_TOKEN`).
+ * - Production (Vercel): works with BOTH Private and Public Vercel Blob stores.
+ *   Private images are served via `/api/media?path=...`.
  * - Local dev: stores JSON in `data/site-overrides.json` and images in `public/uploads/admin/`.
  */
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { list, put } from "@vercel/blob";
+import { get, list, put } from "@vercel/blob";
 import type { BusinessInfo, Faq, HomeContent, Product, WorkProject } from "@/types/content";
 
 export interface SiteImages {
@@ -52,20 +53,59 @@ export function verifyAdminKey(provided: string | null | undefined): {
   return { ok: true };
 }
 
+async function putBlobFlexible(
+  pathname: string,
+  body: string | Buffer,
+  contentType: string,
+  allowOverwrite = false,
+): Promise<{ pathname: string; url: string; access: "private" | "public" }> {
+  try {
+    const blob = await put(pathname, body, {
+      access: "private",
+      addRandomSuffix: false,
+      allowOverwrite,
+      contentType,
+    });
+    return { pathname: blob.pathname, url: blob.url, access: "private" };
+  } catch (err) {
+    const msg = (err as Error).message || "";
+    if (/public|private/i.test(msg)) {
+      const blob = await put(pathname, body, {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite,
+        contentType,
+      });
+      return { pathname: blob.pathname, url: blob.url, access: "public" };
+    }
+    throw err;
+  }
+}
+
 export async function readSiteOverrides(): Promise<SiteOverrides> {
   if (hasBlobStorage()) {
     try {
-      const { blobs } = await list({ prefix: BLOB_OVERRIDES_PATH, limit: 1 });
-      const file = blobs.find((b) => b.pathname === BLOB_OVERRIDES_PATH);
-      if (!file) return {};
-      const res = await fetch(file.url, { cache: "no-store", signal: AbortSignal.timeout(6000) });
-      if (!res.ok) return {};
-      const data = (await res.json()) as SiteOverrides;
-      return data && typeof data === "object" ? data : {};
-    } catch (err) {
-      console.error("[admin-store] blob read failed:", (err as Error).message);
-      return {};
+      const res = await get(BLOB_OVERRIDES_PATH, { access: "private" });
+      if (res && res.statusCode === 200 && res.stream) {
+        const text = await new Response(res.stream).text();
+        const data = JSON.parse(text) as SiteOverrides;
+        return data && typeof data === "object" ? data : {};
+      }
+    } catch {
+      // Fallback for public blob store
+      try {
+        const { blobs } = await list({ prefix: BLOB_OVERRIDES_PATH, limit: 1 });
+        const file = blobs.find((b) => b.pathname === BLOB_OVERRIDES_PATH);
+        if (!file) return {};
+        const r = await fetch(file.url, { cache: "no-store", signal: AbortSignal.timeout(6000) });
+        if (!r.ok) return {};
+        const data = (await r.json()) as SiteOverrides;
+        return data && typeof data === "object" ? data : {};
+      } catch {
+        return {};
+      }
     }
+    return {};
   }
 
   try {
@@ -82,12 +122,7 @@ export async function writeSiteOverrides(next: SiteOverrides): Promise<SiteOverr
   const serialized = JSON.stringify(payload, null, 2);
 
   if (hasBlobStorage()) {
-    await put(BLOB_OVERRIDES_PATH, serialized, {
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json",
-    });
+    await putBlobFlexible(BLOB_OVERRIDES_PATH, serialized, "application/json", true);
     return payload;
   }
 
@@ -112,11 +147,10 @@ export async function saveAdminImage(
   const mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
 
   if (hasBlobStorage()) {
-    const blob = await put(`admin/${safeFolder}/${filename}`, buffer, {
-      access: "public",
-      contentType: mime,
-    });
-    return blob.url;
+    const res = await putBlobFlexible(`admin/${safeFolder}/${filename}`, buffer, mime, false);
+    return res.access === "private"
+      ? `/api/media?path=${encodeURIComponent(res.pathname)}`
+      : res.url;
   }
 
   if (process.env.VERCEL) {
