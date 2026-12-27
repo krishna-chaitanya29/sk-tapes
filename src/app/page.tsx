@@ -1,69 +1,523 @@
+import React from "react";
+import Link from "next/link";
 import Image from "next/image";
+import {
+  ArrowRight,
+  CheckCircle2,
+  MessageCircle,
+  Package,
+  Palette,
+  PenTool,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import { getBusiness, getFaqs, getHomeContent, getProducts, getWork } from "@/lib/cms";
+import { tapeColourById } from "@/config/tape";
+import { messages } from "@/lib/whatsapp";
+import { BeforeAfterSlider } from "@/components/homepage/BeforeAfterSlider";
+import { InlineDesignerPreview } from "@/components/homepage/InlineDesignerPreview";
+import { ColourExplorer } from "@/components/homepage/ColourExplorer";
+import { FaqAccordion } from "@/components/shared/FaqAccordion";
+import { CallButton, WhatsAppButton } from "@/components/whatsapp/WhatsAppAction";
 
-export default function Home() {
+const CAPABILITY_ICONS = {
+  stamp: Sparkles,
+  palette: Palette,
+  pen: PenTool,
+  check: ShieldCheck,
+  boxes: Package,
+  chat: MessageCircle,
+} as const;
+
+export default async function HomePage() {
+  const [business, home, products, work, faqs] = await Promise.all([
+    getBusiness(),
+    getHomeContent(),
+    getProducts(),
+    getWork(),
+    getFaqs(),
+  ]);
+
+  const featuredWork = work.filter((w) => w.featured).slice(0, 6);
+  const featuredProducts = products.filter((p) => p.featured).slice(0, 6);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div>
+      {/* SECTION 2: HERO */}
+      <section className="relative overflow-hidden bg-warm pb-12 pt-6 sm:pb-16 sm:pt-10 lg:pb-20 lg:pt-12">
+        <div className="container-x">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* Editorial Copy */}
+            <div className="lg:col-span-6">
+              <p className="eyebrow">{home.heroEyebrow}</p>
+              <h1 className="h-display mt-3 text-navy-deep">
+                {home.heroTitle.map((line, i) => (
+                  <span key={i} className="block">
+                    {line}
+                  </span>
+                ))}
+              </h1>
+              <p className="lead mt-4 max-w-lg">{home.heroBody}</p>
+
+              {/* Mobile-first hero visual placed right after short intro on small screens */}
+              <div className="relative mt-6 aspect-[4/3] w-full overflow-hidden rounded-xl border border-line bg-paper shadow-soft lg:hidden">
+                <Image
+                  src="/images/hero/hero-roll.jpg"
+                  alt="Custom printed navy BOPP packaging tape roll with orange SK Tapes branding unwinding beside a sealed kraft carton"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover object-center"
+                />
+                <span className="demo-badge absolute bottom-3 left-3">
+                  Illustrative studio visual
+                </span>
+              </div>
+
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Link href="/design" className="btn btn-primary btn-lg">
+                  <span>See Your Logo on Tape</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link href="/work" className="btn btn-outline btn-lg">
+                  Explore Our Work
+                </Link>
+              </div>
+
+              {home.heroNote && (
+                <p className="mt-4 text-xs font-semibold tracking-wide text-muted sm:text-sm">
+                  {home.heroNote}
+                </p>
+              )}
+            </div>
+
+            {/* Desktop Hero Visual */}
+            <div className="hidden lg:col-span-6 lg:block">
+              <div className="relative aspect-[4/4.6] w-full overflow-hidden rounded-2xl border border-line bg-paper shadow-lift">
+                <Image
+                  src="/images/hero/hero-roll.jpg"
+                  alt="Custom printed navy BOPP packaging tape roll with orange SK Tapes branding unwinding beside a sealed kraft carton"
+                  fill
+                  priority
+                  sizes="50vw"
+                  className="object-cover object-center"
+                />
+                <span className="demo-badge absolute bottom-4 left-4">
+                  Illustrative studio visual
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* SELECTIVE UNWINDING TAPE MOTIF */}
+      <div
+        className="tape-motif border-y border-navy-deep/10 bg-navy-deep py-2.5 text-accent"
+        aria-hidden="true"
+      >
+        <div className="flex items-center justify-center gap-8 overflow-hidden whitespace-nowrap font-display text-xs font-extrabold uppercase tracking-[0.22em]">
+          <span>SK TAPES</span>
+          <span className="opacity-40">•</span>
+          <span>CUSTOM PRINTED PACKAGING TAPE</span>
+          <span className="opacity-40">•</span>
+          <span>YOUR LOGO ON EVERY BOX</span>
+          <span className="hidden opacity-40 sm:inline">•</span>
+          <span className="hidden sm:inline">SK TAPES</span>
+          <span className="hidden opacity-40 md:inline">•</span>
+          <span className="hidden md:inline">EXPLORE · PERSONALISE · ENQUIRE</span>
         </div>
-      </main>
+      </div>
+
+      {/* SECTION 3: FEATURED PREVIOUS WORK */}
+      <section className="py-14 sm:py-20">
+        <div className="container-x">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="eyebrow">Printed samples</p>
+              <h2 className="h-section mt-2">See What We&apos;ve Printed</h2>
+              <p className="lead mt-2 max-w-xl">
+                Explore different colours, designs and branding styles on real shipping cartons.
+              </p>
+            </div>
+            <Link href="/work" className="link-arrow text-sm">
+              <span>Explore All Designs</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="snap-row -mx-5 mt-8 gap-4 px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+            {featuredWork.map((item) => (
+              <Link
+                key={item.ref}
+                href={`/work/${item.slug}`}
+                className="group w-[80vw] max-w-[320px] shrink-0 overflow-hidden rounded-xl border border-line bg-white transition-shadow hover:shadow-soft sm:w-auto sm:max-w-none"
+              >
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-paper">
+                  <Image
+                    src={item.images[0].src}
+                    alt={item.images[0].alt}
+                    fill
+                    sizes="(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <span className="ref-code absolute left-3 top-3 rounded bg-navy-deep/90 px-2 py-1 text-white backdrop-blur-xs">
+                    {item.ref}
+                  </span>
+                  {item.isDemo && (
+                    <span className="demo-badge absolute bottom-3 left-3">Sample design</span>
+                  )}
+                </div>
+                <div className="p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="h-card text-navy-deep group-hover:text-accent-ink">
+                      {item.title}
+                    </h3>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-1 group-hover:text-navy-deep" />
+                  </div>
+                  <p className="mt-1 text-xs font-medium text-muted">
+                    {item.material} · {item.printConfig}
+                    {item.widthMm ? ` · ${item.widthMm} mm` : ""}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 4: BEFORE AND AFTER */}
+      <section className="border-y border-line bg-white py-14 sm:py-20">
+        <div className="container-x">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-5">
+              <p className="eyebrow">Visual contrast</p>
+              <h2 className="h-section mt-2">Same Box. Your Brand.</h2>
+              <p className="lead mt-3">
+                Drag the slider to compare ordinary plain packing tape with custom printed tape on the exact same shipping carton.
+              </p>
+              <ul className="mt-6 space-y-2.5 text-sm text-navy-deep">
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-accent-ink" />
+                  <span>Instant brand recognition at your customer&apos;s doorstep</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-accent-ink" />
+                  <span>Visible tamper-evidence during transit</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-accent-ink" />
+                  <span>No custom printed cartons needed — works on standard boxes</span>
+                </li>
+              </ul>
+            </div>
+            <div className="lg:col-span-7">
+              <BeforeAfterSlider />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 5: INTERACTIVE TAPE DESIGNER PREVIEW */}
+      <section className="py-14 sm:py-20">
+        <div className="container-x">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Interactive preview</p>
+            <h2 className="h-section mt-2">Make It Yours.</h2>
+            <p className="lead mt-2">
+              Type your business name or upload your logo to preview how your packaging could look on a tape strip, a 3D roll, and a shipping box.
+            </p>
+          </div>
+          <div className="mt-8">
+            <InlineDesignerPreview />
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 6: PRODUCT COLLECTION */}
+      <section className="border-t border-line bg-white py-14 sm:py-20">
+        <div className="container-x">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="eyebrow">Product catalogue</p>
+              <h2 className="h-section mt-2">Find Your Tape</h2>
+              <p className="lead mt-2 max-w-xl">
+                Printed BOPP, clear, coloured, kraft paper and handling tapes tailored to your cartons.
+              </p>
+            </div>
+            <Link href="/products" className="link-arrow text-sm">
+              <span>View All Products</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredProducts.map((product) => (
+              <article
+                key={product.id}
+                className="flex flex-col overflow-hidden rounded-xl border border-line bg-warm transition-shadow hover:shadow-soft"
+              >
+                <Link href={`/products/${product.slug}`} className="relative aspect-[4/3] w-full overflow-hidden bg-paper">
+                  <Image
+                    src={product.images[0].src}
+                    alt={product.images[0].alt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-500 hover:scale-[1.03]"
+                  />
+                  {product.isDemo && (
+                    <span className="demo-badge absolute bottom-3 left-3">Sample visual</span>
+                  )}
+                </Link>
+                <div className="flex flex-1 flex-col p-5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-accent-ink">
+                    {product.category}
+                  </p>
+                  <h3 className="h-card mt-1">
+                    <Link href={`/products/${product.slug}`} className="hover:underline">
+                      {product.name}
+                    </Link>
+                  </h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
+                    {product.shortDescription}
+                  </p>
+
+                  {/* Available colour dots */}
+                  {product.tapeColours.length > 0 && (
+                    <div className="mt-4 flex items-center gap-1.5">
+                      {product.tapeColours.slice(0, 6).map((cid) => {
+                        const c = tapeColourById(cid);
+                        if (!c) return null;
+                        return (
+                          <span
+                            key={cid}
+                            title={c.name}
+                            className={`h-4 w-4 rounded-full border border-black/20 ${c.transparent ? "checker" : ""}`}
+                            style={c.transparent ? undefined : { backgroundColor: c.hex }}
+                          />
+                        );
+                      })}
+                      {product.tapeColours.length > 6 && (
+                        <span className="text-xs font-semibold text-muted">
+                          +{product.tapeColours.length - 6}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="mt-5 flex items-center gap-2">
+                    <Link href={`/products/${product.slug}`} className="btn btn-outline btn-sm flex-1">
+                      View Details
+                    </Link>
+                    <WhatsAppButton
+                      business={business}
+                      message={messages.product({ name: product.name })}
+                      label="Enquire"
+                      className="btn btn-whatsapp btn-sm flex-1"
+                      placement="home_product_card"
+                      productId={product.id}
+                    />
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 7: COLOUR EXPLORER */}
+      <section className="border-t border-line py-14 sm:py-20">
+        <div className="container-x">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Tape &amp; ink combinations</p>
+            <h2 className="h-section mt-2">Find Your Brand Colour</h2>
+            <p className="lead mt-2">
+              Tap a tape shade to preview how it looks with recommended print inks — including transparent tape over kraft cardboard.
+            </p>
+          </div>
+          <div className="mt-8">
+            <ColourExplorer />
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 8: APPLICATIONS & INDUSTRIES */}
+      <section className="border-t border-line bg-white py-14 sm:py-20">
+        <div className="container-x">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Built for every parcel</p>
+            <h2 className="h-section mt-2">Made for Businesses That Ship.</h2>
+            <p className="lead mt-2">
+              From D2C e-commerce brands to warehouses and wholesale distributors across India.
+            </p>
+          </div>
+
+          <div className="snap-row -mx-5 mt-8 gap-4 px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+            {home.industries.map((ind) => (
+              <div
+                key={ind.title}
+                className="w-[75vw] max-w-[300px] shrink-0 overflow-hidden rounded-xl border border-line bg-warm sm:w-auto sm:max-w-none"
+              >
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-paper">
+                  <Image
+                    src={ind.image.src}
+                    alt={ind.image.alt}
+                    fill
+                    sizes="(max-width: 640px) 75vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="p-4">
+                  <h3 className="h-card text-navy-deep">{ind.title}</h3>
+                  <p className="mt-1 text-sm text-muted">{ind.body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 10: HOW IT WORKS */}
+      <section className="border-t border-line py-14 sm:py-20">
+        <div className="container-x">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="max-w-2xl">
+              <p className="eyebrow">Simple ordering</p>
+              <h2 className="h-section mt-2">From Your Logo to Your Packaging.</h2>
+            </div>
+            <Link href="/how-it-works" className="link-arrow text-sm">
+              <span>Full Ordering Guide</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {home.steps.map((step, i) => (
+              <li key={step.title} className="card flex flex-col p-5">
+                <span className="font-display text-2xl font-extrabold text-accent-ink">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="mt-3 font-display text-base font-bold text-navy-deep">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* SECTION 11: WHY SK TAPES */}
+      <section className="border-t border-line bg-white py-14 sm:py-20">
+        <div className="container-x">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Why SK Tapes</p>
+            <h2 className="h-section mt-2">Straightforward, Reliable Supply.</h2>
+          </div>
+
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {home.capabilities.map((cap) => {
+              const Icon =
+                CAPABILITY_ICONS[(cap.icon as keyof typeof CAPABILITY_ICONS) ?? "check"] ??
+                CheckCircle2;
+              return (
+                <div key={cap.title} className="rounded-xl border border-line bg-warm p-5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-navy-deep text-accent">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="h-card mt-4 text-navy-deep">{cap.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">{cap.body}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 12: TESTIMONIALS (only rendered when genuine verified testimonials exist) */}
+      {home.testimonials.length > 0 && (
+        <section className="border-t border-line py-14 sm:py-20">
+          <div className="container-x">
+            <p className="eyebrow">Customer feedback</p>
+            <h2 className="h-section mt-2">Trusted by Businesses</h2>
+            <div className="mt-8 grid gap-6 md:grid-cols-3">
+              {home.testimonials.map((t) => (
+                <blockquote key={t.name + t.business} className="card p-6">
+                  <p className="text-sm leading-relaxed text-graphite">&ldquo;{t.quote}&rdquo;</p>
+                  <footer className="mt-4 text-xs font-bold text-navy-deep">
+                    {t.name} · <span className="font-normal text-muted">{t.business}</span>
+                  </footer>
+                </blockquote>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* SECTION 13: FAQ */}
+      <section className="border-t border-line py-14 sm:py-20">
+        <div className="container-x">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <p className="eyebrow">Questions</p>
+              <h2 className="h-section mt-2">Frequently Asked Questions</h2>
+              <p className="lead mt-3">
+                Everything you need to know about logo formats, tape sizes, artwork approval and ordering.
+              </p>
+              <Link href="/faq" className="link-arrow mt-4 text-sm">
+                <span>View all {faqs.length} questions</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="lg:col-span-8">
+              <FaqAccordion items={faqs.slice(0, 6)} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 14: FINAL CONVERSION */}
+      <section className="on-dark bg-navy py-16 text-white sm:py-20">
+        <div className="container-x">
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="eyebrow">Start your order</p>
+              <h2 className="h-section mt-2 text-white">
+                Ready to Put Your Brand on Every Box?
+              </h2>
+              <p className="lead mt-3 max-w-xl">
+                Share your logo or requirements with SK Tapes on WhatsApp and receive a personalised quotation.
+              </p>
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                <WhatsAppButton
+                  business={business}
+                  message={messages.general()}
+                  label="Get Quote on WhatsApp"
+                  className="btn btn-whatsapp btn-lg"
+                  placement="home_final_cta"
+                />
+                <CallButton
+                  business={business}
+                  label="Call SK Tapes"
+                  className="btn btn-outline-light btn-lg"
+                  placement="home_final_cta"
+                />
+              </div>
+            </div>
+            <div className="lg:col-span-5">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-white/15 bg-navy-deep shadow-lift">
+                <Image
+                  src="/images/hero/hero-roll.jpg"
+                  alt="Custom printed SK Tapes packaging roll and sealed kraft shipping box"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
