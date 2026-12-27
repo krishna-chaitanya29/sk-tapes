@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { getBusiness, getFaqs, getHomeContent, getProducts, getWork } from "@/lib/cms";
+import { getBusiness, getFaqs, getHomeContent, getProducts, getSiteImages, getWork } from "@/lib/cms";
 import { tapeColourById } from "@/config/tape";
 import { messages } from "@/lib/whatsapp";
 import { BeforeAfterSlider } from "@/components/homepage/BeforeAfterSlider";
@@ -30,13 +30,16 @@ const CAPABILITY_ICONS = {
 } as const;
 
 export default async function HomePage() {
-  const [business, home, products, work, faqs] = await Promise.all([
+  const [business, home, images, products, work, faqs] = await Promise.all([
     getBusiness(),
     getHomeContent(),
+    getSiteImages(),
     getProducts(),
     getWork(),
     getFaqs(),
   ]);
+  const heroSrc = images.heroImage || "/images/hero/hero-roll.jpg";
+  const ctaSrc = images.finalCtaImage || heroSrc;
 
   const featuredWork = work.filter((w) => w.featured).slice(0, 6);
   const featuredProducts = products.filter((p) => p.featured).slice(0, 6);
@@ -62,8 +65,8 @@ export default async function HomePage() {
               {/* Mobile-first hero visual placed right after short intro on small screens */}
               <div className="relative mt-6 aspect-[4/3] w-full overflow-hidden rounded-xl border border-line bg-paper shadow-soft lg:hidden">
                 <Image
-                  src="/images/hero/hero-roll.jpg"
-                  alt="Custom printed navy BOPP packaging tape roll with orange SK Tapes branding unwinding beside a sealed kraft carton"
+                  src={heroSrc}
+                  alt="Custom printed packaging tape roll and sealed kraft shipping carton by SK Tapezu"
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 50vw"
@@ -123,8 +126,8 @@ export default async function HomePage() {
             <div className="hidden lg:col-span-6 lg:block">
               <div className="relative aspect-[4/4.6] w-full overflow-hidden rounded-2xl border border-line bg-paper shadow-lift">
                 <Image
-                  src="/images/hero/hero-roll.jpg"
-                  alt="Custom printed navy BOPP packaging tape roll with orange SK Tapes branding unwinding beside a sealed kraft carton"
+                  src={heroSrc}
+                  alt="Custom printed packaging tape roll and sealed kraft shipping carton by SK Tapezu"
                   fill
                   priority
                   sizes="50vw"
@@ -535,8 +538,8 @@ export default async function HomePage() {
             <div className="lg:col-span-5">
               <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-white/15 bg-navy-deep shadow-lift">
                 <Image
-                  src="/images/hero/hero-roll.jpg"
-                  alt="Custom printed SK Tapes packaging roll and sealed kraft shipping box"
+                  src={ctaSrc}
+                  alt="Custom printed packaging tape roll and sealed kraft shipping box by SK Tapezu"
                   fill
                   sizes="(max-width: 1024px) 100vw, 40vw"
                   className="object-cover"

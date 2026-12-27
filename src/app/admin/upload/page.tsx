@@ -13,7 +13,10 @@ export default function AdminUploadPage() {
         <p className="eyebrow">SK Tapezu Owner Tool</p>
         <h1 className="h-section mt-2">Upload Completed Work Photos</h1>
         <p className="lead mt-2">
-          Add photos of completed customer orders straight from your phone. Each upload gets a shareable link (<code className="text-navy-deep">/work/sk-xxx</code>) you can send on WhatsApp.
+          Add photos of completed customer orders straight from your phone. Need to edit homepage banners, products, contact info or FAQs too?{" "}
+          <a href="/admin" className="font-bold text-navy-deep underline">
+            Open Full Admin Panel →
+          </a>
         </p>
 
         <div className="mt-6">

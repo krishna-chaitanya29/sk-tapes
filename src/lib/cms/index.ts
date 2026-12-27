@@ -1,13 +1,10 @@
 /**
- * Content repository.
+ * Content repository for SK Tapezu.
  *
- * - When NEXT_PUBLIC_SANITY_PROJECT_ID is set, content is read from Sanity via
- *   the public GROQ HTTP API (read token stays server-side).
- * - When the CMS is not configured or a request fails, bundled demo content is
- *   used so the website keeps working (graceful CMS outage handling).
- *
- * Results are cached with `use cache` and tagged "cms" so the Sanity webhook
- * (/api/revalidate) can refresh them on demand.
+ * Precedence:
+ *   1. Admin Panel overrides (/admin -> Vercel Blob or local data/site-overrides.json)
+ *   2. Sanity CMS (when NEXT_PUBLIC_SANITY_PROJECT_ID is set)
+ *   3. Bundled defaults in src/data/* and src/config/site.ts
  */
 import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
@@ -28,6 +25,7 @@ import {
 } from "@/types/content";
 import { GROQ } from "./queries";
 import { readUploadedWork } from "@/lib/work-uploads/store";
+import { readSiteOverrides, type SiteImages } from "@/lib/admin-store";
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID?.trim();
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET?.trim() || "production";
@@ -48,13 +46,10 @@ async function sanityFetch<T>(query: string, schema: z.ZodType<T>): Promise<T | 
     if (!res.ok) throw new Error(`Sanity responded ${res.status}`);
     const json = (await res.json()) as { result: unknown };
     const parsed = schema.safeParse(json.result);
-    if (!parsed.success) {
-      console.error("[cms] content failed validation", parsed.error.issues.slice(0, 3));
-      return null;
-    }
+    if (!parsed.success) return null;
     return parsed.data;
   } catch (err) {
-    console.error("[cms] request failed – using bundled content", (err as Error).message);
+    console.error("[cms] request failed – using fallback content", (err as Error).message);
     return null;
   }
 }
@@ -63,10 +58,25 @@ function byOrder<T extends { order?: number }>(a: T, b: T) {
   return (a.order ?? 100) - (b.order ?? 100);
 }
 
+export async function getSiteImages(): Promise<SiteImages> {
+  "use cache";
+  cacheTag("cms", "home");
+  cacheLife("hours");
+  const overrides = await readSiteOverrides();
+  return {
+    heroImage: overrides.images?.heroImage || "/images/hero/hero-roll.jpg",
+    finalCtaImage: overrides.images?.finalCtaImage || "/images/hero/hero-roll.jpg",
+  };
+}
+
 export async function getProducts(): Promise<Product[]> {
   "use cache";
   cacheTag("cms", "products");
   cacheLife("hours");
+  const overrides = await readSiteOverrides();
+  if (overrides.products && overrides.products.length > 0) {
+    return overrides.products.filter((p) => p.published).sort(byOrder);
+  }
   const remote = await sanityFetch(GROQ.products, z.array(productSchema));
   const list = remote && remote.length > 0 ? remote : demoProducts;
   return list.filter((p) => p.published).sort(byOrder);
@@ -81,14 +91,19 @@ export async function getWork(): Promise<WorkProject[]> {
   "use cache";
   cacheTag("cms", "work");
   cacheLife("hours");
-  const [remote, uploaded] = await Promise.all([
+  const [overrides, remote, uploaded] = await Promise.all([
+    readSiteOverrides(),
     sanityFetch(GROQ.work, z.array(workSchema)),
     readUploadedWork(),
   ]);
-  const base = remote && remote.length > 0 ? remote : demoWork;
+  const base =
+    overrides.work && overrides.work.length > 0
+      ? overrides.work
+      : remote && remote.length > 0
+        ? remote
+        : demoWork;
   const uploadedSlugs = new Set(uploaded.map((u) => u.slug));
   const merged = [...uploaded, ...base.filter((b) => !uploadedSlugs.has(b.slug))];
-  // Real orders are only published with the customer's permission.
   return merged.filter((w) => w.published && (w.isDemo || w.publishingApproved)).sort(byOrder);
 }
 
@@ -101,6 +116,10 @@ export async function getFaqs(): Promise<Faq[]> {
   "use cache";
   cacheTag("cms", "faqs");
   cacheLife("hours");
+  const overrides = await readSiteOverrides();
+  if (overrides.faqs && overrides.faqs.length > 0) {
+    return overrides.faqs.sort(byOrder);
+  }
   const remote = await sanityFetch(GROQ.faqs, z.array(faqSchema));
   return (remote && remote.length > 0 ? remote : demoFaqs).sort(byOrder);
 }
@@ -109,13 +128,17 @@ export async function getBusiness(): Promise<BusinessInfo> {
   "use cache";
   cacheTag("cms", "business");
   cacheLife("hours");
-  const remote = await sanityFetch(GROQ.business, businessSchema.partial().nullable());
-  if (!remote) return envBusiness;
-  // CMS values override env values field-by-field; empty CMS fields fall back.
+  const [overrides, remote] = await Promise.all([
+    readSiteOverrides(),
+    sanityFetch(GROQ.business, businessSchema.partial().nullable()),
+  ]);
   const merged = { ...envBusiness };
-  for (const [k, v] of Object.entries(remote)) {
-    if (v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && v.length === 0)) {
-      (merged as Record<string, unknown>)[k] = v;
+  for (const src of [remote, overrides.business]) {
+    if (!src) continue;
+    for (const [k, v] of Object.entries(src)) {
+      if (v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && v.length === 0)) {
+        (merged as Record<string, unknown>)[k] = v;
+      }
     }
   }
   return merged;
@@ -125,24 +148,24 @@ export async function getHomeContent(): Promise<HomeContent> {
   "use cache";
   cacheTag("cms", "home");
   cacheLife("hours");
-  const remote = await sanityFetch(GROQ.home, z.record(z.string(), z.unknown()).nullable());
-  if (!remote) return demoHome;
-  const pick = <K extends keyof HomeContent>(key: K): HomeContent[K] => {
-    const v = remote[key as string];
-    if (v === undefined || v === null || (Array.isArray(v) && v.length === 0 && key !== "testimonials" && key !== "production")) {
-      return demoHome[key];
-    }
-    return v as HomeContent[K];
+  const [overrides, remote] = await Promise.all([
+    readSiteOverrides(),
+    sanityFetch(GROQ.home, z.record(z.string(), z.unknown()).nullable()),
+  ]);
+  const base: HomeContent = {
+    ...demoHome,
+    ...(remote ? (remote as Partial<HomeContent>) : {}),
+    ...(overrides.home ?? {}),
   };
   return {
-    heroEyebrow: pick("heroEyebrow"),
-    heroTitle: pick("heroTitle"),
-    heroBody: pick("heroBody"),
-    heroNote: pick("heroNote"),
-    steps: pick("steps"),
-    capabilities: pick("capabilities"),
-    industries: pick("industries"),
-    production: pick("production"),
-    testimonials: pick("testimonials"),
+    heroEyebrow: base.heroEyebrow || demoHome.heroEyebrow,
+    heroTitle: base.heroTitle?.length ? base.heroTitle : demoHome.heroTitle,
+    heroBody: base.heroBody || demoHome.heroBody,
+    heroNote: base.heroNote ?? demoHome.heroNote,
+    steps: base.steps?.length ? base.steps : demoHome.steps,
+    capabilities: base.capabilities?.length ? base.capabilities : demoHome.capabilities,
+    industries: base.industries?.length ? base.industries : demoHome.industries,
+    production: base.production ?? demoHome.production,
+    testimonials: base.testimonials ?? demoHome.testimonials,
   };
 }
