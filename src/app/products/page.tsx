@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getBusiness, getProducts } from "@/lib/cms";
 import { ProductCatalogueClient } from "@/components/products/ProductCatalogueClient";
+import { TapeVarietiesGrid } from "@/components/shared/TapeVarietiesGrid";
 
 export const metadata: Metadata = {
   title: "Packaging Tape Products",
@@ -24,6 +25,19 @@ export default async function ProductsPage() {
 
         <div className="mt-8">
           <ProductCatalogueClient products={products} business={business} />
+        </div>
+
+        <div className="mt-16 border-t border-line pt-12">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Complete tape range</p>
+            <h2 className="h-section mt-2">20 Types of Tapes Available</h2>
+            <p className="lead mt-2">
+              Need masking, filament, duct, electrical, aluminum, PTFE, hazard or specialty tapes? Tap any variety below to enquire directly on WhatsApp.
+            </p>
+          </div>
+          <div className="mt-7">
+            <TapeVarietiesGrid business={business} />
+          </div>
         </div>
       </div>
     </section>

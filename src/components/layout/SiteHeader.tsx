@@ -3,9 +3,10 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, Phone, X } from "lucide-react";
 import { NAV_LINKS } from "@/config/site";
-import { messages } from "@/lib/whatsapp";
+import { messages, telUrl } from "@/lib/whatsapp";
+import { track } from "@/lib/analytics";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { WhatsAppButton, CallButton } from "@/components/whatsapp/WhatsAppAction";
 import type { BusinessInfo } from "@/types/content";
@@ -73,6 +74,17 @@ export function SiteHeader({ business }: { business: BusinessInfo }) {
           </nav>
 
           <div className="flex items-center gap-2">
+            {telUrl(business.phoneNumber) && (
+              <a
+                href={telUrl(business.phoneNumber)!}
+                onClick={() => track("call_clicked", { placement: "header" })}
+                className="btn btn-outline btn-sm hidden md:inline-flex"
+                aria-label={`Call ${business.phoneNumber}`}
+              >
+                <Phone className="h-4 w-4" aria-hidden="true" />
+                <span>Call</span>
+              </a>
+            )}
             <div className="hidden sm:block">
               <WhatsAppButton
                 business={business}
@@ -82,6 +94,17 @@ export function SiteHeader({ business }: { business: BusinessInfo }) {
                 placement="header"
               />
             </div>
+
+            {telUrl(business.phoneNumber) && (
+              <a
+                href={telUrl(business.phoneNumber)!}
+                onClick={() => track("call_clicked", { placement: "header_mobile" })}
+                className="flex h-10 w-10 items-center justify-center rounded-md border border-line bg-white text-navy-deep sm:hidden"
+                aria-label={`Call ${business.phoneNumber}`}
+              >
+                <Phone className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
 
             <Link
               href="/design"

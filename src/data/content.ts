@@ -42,7 +42,7 @@ export const demoHome: HomeContent = {
     { title: "45 Micron Quality", body: "Consistent 45-micron commercial BOPP film with strong adhesive hold for transit security.", icon: "check" },
     { title: "5 Standard Roll Lengths", body: "Available in 50 mtr, 100 mtr, 150 mtr, 200 mtr and 300 mtr rolls to match your packing line.", icon: "palette" },
     { title: "Artwork Assistance", body: "Not sure if your logo will print cleanly? We review and prepare the layout before printing.", icon: "pen" },
-    { title: "Direct WhatsApp Support", body: "Talk directly with SK Tapezu on +91 83747 92976 or sktapzu@gmail.com for fast quotes.", icon: "chat" },
+    { title: "Direct WhatsApp Support", body: "Talk directly with SK Tapezu on +91 83747 92976 or sktapezu@gmail.com for fast quotes.", icon: "chat" },
   ],
   industries: [
     { title: "E-commerce", body: "Make the unboxing moment start at the doorstep.", image: { src: "/images/industries/ecommerce.jpg", alt: "Parcels sealed with white printed tape at a doorstep", illustrative: true } },

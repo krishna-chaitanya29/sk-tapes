@@ -18,6 +18,7 @@ import { BeforeAfterSlider } from "@/components/homepage/BeforeAfterSlider";
 import { InlineDesignerPreview } from "@/components/homepage/InlineDesignerPreview";
 import { ColourExplorer } from "@/components/homepage/ColourExplorer";
 import { FaqAccordion } from "@/components/shared/FaqAccordion";
+import { TapeVarietiesGrid } from "@/components/shared/TapeVarietiesGrid";
 import { CallButton, WhatsAppButton } from "@/components/whatsapp/WhatsAppAction";
 
 const CAPABILITY_ICONS = {
@@ -77,7 +78,7 @@ export default async function HomePage() {
                 </span>
               </div>
 
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link href="/design" className="btn btn-primary btn-lg">
                   <span>See Your Logo on Tape</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -85,6 +86,12 @@ export default async function HomePage() {
                 <Link href="/work" className="btn btn-outline btn-lg">
                   Explore Our Work
                 </Link>
+                <CallButton
+                  business={business}
+                  label={business.phoneNumber ? `Call ${business.phoneNumber}` : "Call Now"}
+                  className="btn btn-dark btn-lg"
+                  placement="hero"
+                />
               </div>
 
               {home.heroNote && (
@@ -352,6 +359,22 @@ export default async function HomePage() {
                 </div>
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ALL 20 TAPE VARIETIES */}
+      <section className="border-t border-line bg-warm py-14 sm:py-20">
+        <div className="container-x">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Complete range</p>
+            <h2 className="h-section mt-2">20 Types of Tapes Available</h2>
+            <p className="lead mt-2">
+              Beyond custom printed packaging tapes, SK Tapezu supplies 20 commercial, industrial, safety and specialty tape varieties. Tap any tape to request a quote on WhatsApp.
+            </p>
+          </div>
+          <div className="mt-8">
+            <TapeVarietiesGrid business={business} />
           </div>
         </div>
       </section>
